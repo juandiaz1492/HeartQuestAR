@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0523053c4e4910b40a6b5d9e0675fa8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartQuestAR.HeartMemory.HeartMemoryGame
-  cardPrefab: {fileID: 1090085356754915303, guid: c57335ad37213434ba83cd369060cd7f, type: 3}
+  cardPrefab: {fileID: 0}
   boardParent: {fileID: 958109080}
   timeText: {fileID: 591982476}
   attemptsText: {fileID: 942875508}
@@ -1085,7 +1085,7 @@ MonoBehaviour:
   <trackablesChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  m_PlanePrefab: {fileID: 0}
+  m_PlanePrefab: {fileID: 2258095540648560877, guid: f0b9491d0e38bca46b57606c70ca4ac0, type: 3}
   m_DetectionMode: 1
 --- !u!114 &787903515
 MonoBehaviour:
@@ -2368,7 +2368,7 @@ MonoBehaviour:
   raycastManager: {fileID: 787903513}
   gameManager: {fileID: 1341637925}
   instructionText: {fileID: 1193910632}
-  desktopTestMode: 1
+  desktopTestMode: 0
   desktopTestEnvironment: {fileID: 601637516}
   desktopSpawnPoint: {fileID: 2024372912}
   desktopCamera: {fileID: 1447078512}
