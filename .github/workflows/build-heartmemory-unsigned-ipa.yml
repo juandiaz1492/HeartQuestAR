@@ -1,6 +1,9 @@
 name: Build HeartMemoryAR unsigned IPA
 
 on:
+  push:
+    branches:
+      - build/heartmemory-ios-ipa
   workflow_dispatch:
 
 permissions:
