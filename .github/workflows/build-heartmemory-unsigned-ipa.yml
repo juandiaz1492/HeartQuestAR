@@ -25,18 +25,37 @@ jobs:
           xcodebuild -version
 
       - name: Unpack Unity iOS export
+        shell: bash
         run: |
           set -euo pipefail
-          test -f BuildInput/iOS_HeartMemory.zip
+          ZIP_PATH="BuildInput/iOS_HeartMemory.zip"
+          test -f "$ZIP_PATH"
           mkdir -p "$RUNNER_TEMP/unpacked"
-          unzip -q BuildInput/iOS_HeartMemory.zip -d "$RUNNER_TEMP/unpacked"
-          test -d "$RUNNER_TEMP/unpacked/iOS_HeartMemory/Unity-iPhone.xcodeproj"
+
+          # Info-ZIP returns exit code 1 for the Windows backslash-path warning.
+          # It still extracts the files, so only treat codes greater than 1 as fatal.
+          unzip -q "$ZIP_PATH" -d "$RUNNER_TEMP/unpacked" || unzip_status=$?
+          unzip_status="${unzip_status:-0}"
+          if [[ "$unzip_status" -gt 1 ]]; then
+            echo "ERROR: unzip failed with exit code $unzip_status"
+            exit "$unzip_status"
+          fi
+
+          PROJECT_FILE="$(find "$RUNNER_TEMP/unpacked" -type d -name 'Unity-iPhone.xcodeproj' -print -quit)"
+          if [[ -z "$PROJECT_FILE" ]]; then
+            echo "ERROR: Unity-iPhone.xcodeproj was not found after extraction. Extracted top-level contents:"
+            find "$RUNNER_TEMP/unpacked" -maxdepth 3 -print | head -200
+            exit 1
+          fi
+
+          echo "IOS_PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
+          echo "Found Xcode project: $PROJECT_FILE"
 
       - name: Build unsigned iOS app and package IPA
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/unpacked/iOS_HeartMemory"
+          cd "$IOS_PROJECT_DIR"
 
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
