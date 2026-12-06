@@ -113,17 +113,23 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/Unity-iPhone.app"
-          if [[ ! -d "$APP" ]]; then
-            echo "ERROR: Unity-iPhone.app was not created. Available .app outputs:"
+          APP_DIR="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos"
+          APP="$(find "$APP_DIR" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          if [[ -z "$APP" ]]; then
+            echo "ERROR: Xcode build completed but no .app bundle was found in $APP_DIR"
+            echo "Available app outputs:"
             find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 5 -type d -name '*.app' -print || true
             exit 1
           fi
 
+          APP_NAME="$(basename "$APP")"
+          echo "Packaging Xcode output: $APP_NAME"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          ditto "$APP" "$RUNNER_TEMP/ipa/Payload/Unity-iPhone.app"
+          ditto "$APP" "$RUNNER_TEMP/ipa/Payload/$APP_NAME"
           cd "$RUNNER_TEMP/ipa"
           ditto -c -k --sequesterRsrc --keepParent Payload HeartMemoryAR.ipa
+          test -s HeartMemoryAR.ipa
+          echo "Created unsigned IPA: $RUNNER_TEMP/ipa/HeartMemoryAR.ipa"
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
