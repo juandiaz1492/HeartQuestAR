@@ -24,16 +24,15 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.0.1.app/Contents/Developer
           xcodebuild -version
 
-      - name: Unpack Unity iOS export
+      - name: Unpack Unity iOS export and repair permissions
         shell: bash
         run: |
           set -euo pipefail
           ZIP_PATH="BuildInput/iOS_HeartMemory.zip"
           test -f "$ZIP_PATH"
           mkdir -p "$RUNNER_TEMP/unpacked"
-
-          # Info-ZIP returns exit code 1 for the Windows backslash-path warning.
-          # It still extracts the files, so only treat codes greater than 1 as fatal.
+          # Info-ZIP can return code 1 for Windows backslash-path warnings
+          # while still extracting the archive successfully.
           unzip -q "$ZIP_PATH" -d "$RUNNER_TEMP/unpacked" || unzip_status=$?
           unzip_status="${unzip_status:-0}"
           if [[ "$unzip_status" -gt 1 ]]; then
@@ -43,20 +42,38 @@ jobs:
 
           PROJECT_FILE="$(find "$RUNNER_TEMP/unpacked" -type d -name 'Unity-iPhone.xcodeproj' -print -quit)"
           if [[ -z "$PROJECT_FILE" ]]; then
-            echo "ERROR: Unity-iPhone.xcodeproj was not found after extraction. Extracted top-level contents:"
+            echo "ERROR: Unity-iPhone.xcodeproj was not found after extraction."
             find "$RUNNER_TEMP/unpacked" -maxdepth 3 -print | head -200
             exit 1
           fi
 
-          echo "IOS_PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
+          IOS_PROJECT_DIR="$(dirname "$PROJECT_FILE")"
+          IL2CPP_BUILD="$IOS_PROJECT_DIR/Il2CppOutputProject/IL2CPP/build"
           echo "Found Xcode project: $PROJECT_FILE"
+
+          # Windows-created ZIP files may not preserve the POSIX permissions
+          # expected by Unity's generated IL2CPP build scripts. Clear immutable
+          # flags/ACLs, restore owner read-write access, then mark IL2CPP tools
+          # executable before Xcode invokes Unity's shell build phase.
+          if [[ -d "$IL2CPP_BUILD" ]]; then
+            chflags -R nouchg "$IL2CPP_BUILD" || true
+            chmod -RN "$IL2CPP_BUILD" || true
+            chmod -R u+rwX "$IL2CPP_BUILD"
+            find "$IL2CPP_BUILD" -type f \
+              \( -name 'il2cpp' -o -name 'il2cpp-comp' -o -name 'bee_backend' \) \
+              -exec chmod u+rwx {} +
+          else
+            echo "ERROR: IL2CPP build directory not found: $IL2CPP_BUILD"
+            exit 1
+          fi
+
+          echo "IOS_PROJECT_DIR=$IOS_PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build unsigned iOS app and package IPA
         shell: bash
         run: |
           set -euo pipefail
           cd "$IOS_PROJECT_DIR"
-
           xcodebuild \
             -project Unity-iPhone.xcodeproj \
             -scheme Unity-iPhone \
