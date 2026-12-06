@@ -32,9 +32,34 @@ jobs:
           test -f "$ZIP_PATH"
           mkdir -p "$RUNNER_TEMP/unpacked"
 
-          # Apple's ditto extracts ZIP archives and normalizes path separators
-          # from Windows-created archives more reliably than Info-ZIP unzip.
-          ditto -x -k "$ZIP_PATH" "$RUNNER_TEMP/unpacked"
+          # Windows PowerShell ZIP entries use backslashes. Normalize them
+          # explicitly while extracting so macOS creates real directory trees.
+          python3 - <<'PYZIP'
+          import os
+          import shutil
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive_path = Path("BuildInput/iOS_HeartMemory.zip")
+          destination = Path(os.environ["RUNNER_TEMP"]) / "unpacked"
+          destination.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile(archive_path, "r") as archive:
+              for info in archive.infolist():
+                  normalized = info.filename.replace("\\", "/")
+                  relative = PurePosixPath(normalized)
+                  if relative.is_absolute() or ".." in relative.parts:
+                      raise RuntimeError(f"Unsafe ZIP path: {info.filename!r}")
+                  target = destination.joinpath(*relative.parts)
+                  if info.is_dir() or normalized.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.open(info, "r") as source, target.open("wb") as output:
+                      shutil.copyfileobj(source, output)
+
+          print("ZIP extracted with normalized POSIX paths")
+          PYZIP
 
           PROJECT_FILE="$(find "$RUNNER_TEMP/unpacked" -type d -name 'Unity-iPhone.xcodeproj' -print -quit)"
           if [[ -z "$PROJECT_FILE" ]]; then
@@ -66,7 +91,7 @@ jobs:
           chmod -RN "$IL2CPP_BUILD" || true
           chmod -R u+rwX "$IL2CPP_BUILD"
           find "$IL2CPP_BUILD" -type f \
-            \( -name 'il2cpp' -o -name 'il2cpp-compile' -o -name 'bee_backend' \) \
+            \( -name 'il2cpp' -o -name 'il2cpp-compile' -o -name 'bee_backend' -o -name '*.sh' \) \
             -exec chmod u+rwx {} +
 
           echo "IOS_PROJECT_DIR=$IOS_PROJECT_DIR" >> "$GITHUB_ENV"
