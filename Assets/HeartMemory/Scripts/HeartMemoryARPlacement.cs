@@ -79,6 +79,8 @@ namespace HeartQuestAR.HeartMemory
 #endif
         }
 
+
+
         private void Update()
         {
             if (cardsPlaced ||
@@ -89,29 +91,141 @@ namespace HeartQuestAR.HeartMemory
             if (!TryGetPressPosition(out Vector2 screenPosition))
                 return;
 
-            if (raycastManager.Raycast(
+            if (!raycastManager.Raycast(
                 screenPosition,
                 hits,
                 TrackableType.PlaneWithinPolygon))
             {
-                Pose pose = hits[0].pose;
+                if (instructionText != null)
+                    instructionText.text = "Apunta a una mesa y toca para colocar las cartas.";
 
-                GameObject root = new GameObject("ARCardsRoot");
+                return;
+            }
 
-                root.transform.SetPositionAndRotation(
-                    pose.position,
-                    pose.rotation
+            // Obtener el gestor de planos
+            ARPlaneManager planeManager = xrOrigin != null
+                ? xrOrigin.GetComponent<ARPlaneManager>()
+                : null;
+
+            // Comprobar si ARKit permite clasificar superficies
+            bool supportsClassification =
+                planeManager != null &&
+                planeManager.descriptor != null &&
+                planeManager.descriptor.supportsClassification;
+
+            if (!supportsClassification)
+            {
+                Debug.LogError(
+                    "ARKit plane classification is not supported."
                 );
-
-                gameManager.StartGame(root.transform);
-
-                cardsPlaced = true;
 
                 if (instructionText != null)
                     instructionText.text =
-                        "Find the 6 matching pairs!";
+                        "No se puede identificar el tipo de superficie.";
+
+                return;
             }
+
+            ARPlane selectedPlane = null;
+            Pose selectedPose = default;
+
+            // Buscar una mesa entre todos los planos detectados
+            for (int i = 0; i < hits.Count; i++)
+            {
+                ARPlane plane = hits[i].trackable as ARPlane;
+
+                if (plane == null)
+                    continue;
+
+                if (plane.alignment != PlaneAlignment.HorizontalUp)
+                    continue;
+
+                // Aceptar exclusivamente superficies clasificadas como mesa
+                if ((plane.classifications & PlaneClassifications.Table) == 0)
+                    continue;
+
+                selectedPlane = plane;
+                selectedPose = hits[i].pose;
+                break;
+            }
+
+            // Todavía no se ha reconocido una mesa
+            if (selectedPlane == null)
+            {
+                if (instructionText != null)
+                    instructionText.text =
+                        "Escanea una mesa unos segundos y vuelve a tocarla.";
+
+                return;
+            }
+
+            // Obtener la cámara AR
+            Camera arCamera = xrOrigin != null
+                ? xrOrigin.GetComponentInChildren<Camera>()
+                : Camera.main;
+
+            // Normal de la mesa
+            Vector3 normal = selectedPlane.normal;
+
+            // Orientar la cara superior hacia la cámara
+            if (arCamera != null &&
+                Vector3.Dot(
+                    normal,
+                    arCamera.transform.position - selectedPose.position
+                ) < 0f)
+            {
+                normal = -normal;
+            }
+
+            Quaternion boardRotation = selectedPose.rotation;
+
+            if (arCamera != null)
+            {
+                // Alinear el ancho del tablero con la derecha de la pantalla
+                Vector3 right = Vector3.ProjectOnPlane(
+                    arCamera.transform.right,
+                    normal
+                ).normalized;
+
+                if (right.sqrMagnitude < 0.001f)
+                {
+                    right = Vector3.ProjectOnPlane(
+                        arCamera.transform.up,
+                        normal
+                    ).normalized;
+                }
+
+                if (right.sqrMagnitude > 0.001f)
+                {
+                    Vector3 forward =
+                        Vector3.Cross(right, normal).normalized;
+
+                    boardRotation =
+                        Quaternion.LookRotation(forward, normal);
+                }
+            }
+
+            // Crear el tablero sobre la mesa
+            GameObject root = new GameObject("ARCardsRoot");
+
+            root.transform.SetPositionAndRotation(
+                selectedPose.position,
+                boardRotation
+            );
+
+            gameManager.StartGame(root.transform);
+
+            cardsPlaced = true;
+
+            Debug.Log(
+                "Heart Memory AR: Table detected. Cards spawned."
+            );
+
+            if (instructionText != null)
+                instructionText.text = "Find the 6 matching pairs!";
         }
+
+
 
         private bool TryGetPressPosition(out Vector2 position)
         {

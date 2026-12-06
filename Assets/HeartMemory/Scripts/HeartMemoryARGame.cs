@@ -78,6 +78,8 @@ namespace HeartQuestAR.HeartMemory
 
             cardsParent = parent;
             InitializeGame();
+
+            Debug.Log("Heart Memory AR: Game initialized. Cards: " + cards.Count);
         }
 
         private void Update()
@@ -210,15 +212,18 @@ namespace HeartQuestAR.HeartMemory
 
         private void SpawnCards(List<CardInfo> deck)
         {
+            const int columns = 3;
+            const int rows = 4;
+
             for (int i = 0; i < deck.Count; i++)
             {
-                int column = i % 4;
-                int row = i / 4;
+                int column = i % columns;
+                int row = i / columns;
 
                 Vector3 localPosition = new Vector3(
-                    (column - 1.5f) * spacingX,
-                    0.003f,
-                    (1f - row) * spacingZ
+                    (column - 1f) * spacingX,
+                    0.012f,
+                    (1.5f - row) * spacingZ
                 );
 
                 HeartMemoryARCard card =
