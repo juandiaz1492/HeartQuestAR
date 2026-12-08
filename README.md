@@ -8,16 +8,16 @@ The project focuses on making anatomical education more engaging by combining au
 
 ## 📚 Project Documentation
 
-- [HeartQuest AR – Project Definition](https://docs.google.com/document/d/1toJYPvPvYA_CUmagfrvKMdOD5AHEVwTVCjpTfPQf4Zg/edit?usp=sharing)
-- [Topic 5 – Main Modules](https://docs.google.com/document/d/1rI_2pAvO_TWKQhZ-0D_Oxg35BAAwkJGP-X3rJdepFjg/edit?usp=sharing)
+- [HeartQuest AR - Project Definition](https://docs.google.com/document/d/1toJYPvPvYA_CUmagfrvKMdOD5AHEVwTVCjpTfPQf4Zg/edit?usp=sharing)
+- [Topic 5 - Main Modules](https://docs.google.com/document/d/1rI_2pAvO_TWKQhZ-0D_Oxg35BAAwkJGP-X3rJdepFjg/edit?usp=sharing)
 
 ---
 
-## 📅 Week 8 – Initial Minigame Development
+## 📅 Week 8 - Initial Minigame Development
 
 During Week 8, we developed three initial minigame prototypes to explore different approaches to learning human heart anatomy.
 
-### 🫀 Explore Heart – AR Exploration
+### 🫀 Explore Heart - AR Exploration
 
 An augmented reality experience that allows users to place and explore a detailed 3D anatomical heart in their real environment.
 
@@ -29,9 +29,9 @@ An augmented reality experience that allows users to place and explore a detaile
 - Educational information cards.
 - Successful testing on a real iPhone.
 
-🎥 **[Watch Explore Heart – Week 8 Demo](videos/ExploreHeart_Week8.mp4)**
+🎥 **[Watch Explore Heart - Week 8 Demo](videos/ExploreHeart_Week8.mp4)**
 
-### 🧠 Heart Memory – Memory Minigame
+### 🧠 Heart Memory - Memory Minigame
 
 A memory-based educational activity designed to reinforce anatomical knowledge.
 
@@ -41,7 +41,7 @@ A memory-based educational activity designed to reinforce anatomical knowledge.
 - Tracking of attempts and successful matches.
 - Educational feedback.
 
-🎥 **[Watch Heart Memory – Week 8 Demo](videos/HeartMemory_Week8.mp4)**
+🎥 **[Watch Heart Memory - Week 8 Demo](videos/HeartMemory_Week8.mp4)**
 
 ### ❓ Heart Quiz – Initial Quiz Prototype
 
@@ -53,7 +53,7 @@ An initial quiz-based activity for reviewing knowledge of heart anatomy.
 - Educational feedback.
 - Basic quiz gameplay mechanics.
 
-🎥 **[Watch Heart Quiz – Week 8 Demo](videos/HeartQuiz_Week8.mp4)**
+🎥 **[Watch Heart Quiz - Week 8 Demo](videos/HeartQuiz_Week8.mp4)**
 
 ### Week 8 Summary
 
@@ -61,7 +61,7 @@ Three initial minigame prototypes were developed, establishing the foundation fo
 
 ---
 
-## 📅 Week 9 – AR Quiz Development and Application Integration
+## 📅 Week 9 - AR Quiz Development and Application Integration
 
 During Week 9, development focused on expanding AR-based gameplay, improving the user experience and integrating the application's main navigation system.
 
@@ -86,7 +86,7 @@ A new augmented reality minigame was developed, allowing users to answer anatomy
 
 The minigame emphasizes learning through interaction, allowing users to identify each anatomical structure before continuing.
 
-🎥 **[Watch Quiz Challenge – Week 9 Demo](videos/QuizChallenge_Week9.mp4)**
+🎥 **[Watch Quiz Challenge - Week 9 Demo](videos/QuizChallenge_Week9.mp4)**
 
 ### 🏠 Main Menu and Navigation
 
@@ -102,7 +102,7 @@ The application's main menu was integrated and adapted for vertical smartphone s
 
 The application now provides a connected experience between the main menu and the two functional AR minigames.
 
-🎥 **[Watch Main Menu and Navigation – Week 9 Demo](videos/Navigation_Week9.mp4)**
+🎥 **[Watch Main Menu and Navigation - Week 9 Demo](videos/Navigation_Week9.mp4)**
 
 ### Week 9 Summary
 
@@ -111,3 +111,43 @@ By the end of Week 9, HeartQuest AR includes two functional AR learning experien
 The updated application has been tested on a real iPhone, including returning to and re-entering AR minigames successfully.
 
 The project has progressed from individual prototypes towards a unified educational augmented reality application.
+
+### 📅 Week 10 - Heart Memory AR Development and Mobile Testing
+
+During Week 10, development focused on transforming the initial Heart Memory prototype into a fully interactive augmented reality memory game, allowing users to play directly on real horizontal surfaces.
+
+The minigame was implemented using Unity, AR Foundation and ARKit, and successfully tested on a physical iPhone.
+
+### 🧠 Heart Memory - Interactive AR Memory Game
+
+Heart Memory is an augmented reality educational minigame in which users match anatomical structures of the human heart with their corresponding functions using cards placed in their real environment.
+
+**Implemented features:**
+- Real-time horizontal plane detection using AR Foundation and ARKit.
+- AR surface classification to identify tables for card placement.
+- Touch interaction to select a detected surface and spawn the memory cards.
+- Invisible plane visualization to avoid obstructing the real-world view.
+- Automatic placement and orientation of the card board in the AR environment.
+- A vertical 3 × 4 card layout containing 12 cards and 6 matching pairs.
+- Increased card size and spacing for improved readability on smartphone screens.
+- Randomized card positions in each game session.
+- Interactive card flipping and matching mechanics.
+- Matching anatomical structures with their physiological functions, including the aorta, pulmonary artery, atria and ventricles.
+- Automatic hiding of unmatched cards.
+- Real-time tracking of elapsed time, attempts and successfully matched pairs.
+- Victory screen displaying the final game statistics.
+- Restart and return-to-menu functionality.
+
+The game places the cards directly on detected real-world surfaces, creating an interactive learning experience that combines physical surroundings with educational gameplay.
+
+🎥 **[Watch Heart Memory AR - Week 10 Demo](videos/HeartMemory_Week10.mp4)**
+
+### Week 10 Summary
+
+By the end of Week 10, Heart Memory has evolved from an initial memory-game prototype into a functional AR educational minigame.
+
+The game supports real-world surface detection, interactive card placement, a vertical 3 × 4 memory layout and complete matching-game mechanics.
+
+Successful testing on a physical iPhone demonstrated the card placement, interaction and matching functionality in a real environment.
+
+This development represents another step towards completing HeartQuest AR as an integrated educational application combining anatomical exploration, quizzes and augmented reality minigames.
