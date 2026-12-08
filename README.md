@@ -112,7 +112,9 @@ The updated application has been tested on a real iPhone, including returning to
 
 The project has progressed from individual prototypes towards a unified educational augmented reality application.
 
-### 📅 Week 10 - Heart Memory AR Development and Mobile Testing
+---
+
+## 📅 Week 10 - Heart Memory AR Development and Mobile Testing
 
 During Week 10, development focused on transforming the initial Heart Memory prototype into a fully interactive augmented reality memory game, allowing users to play directly on real horizontal surfaces.
 
