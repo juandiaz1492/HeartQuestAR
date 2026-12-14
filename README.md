@@ -153,3 +153,34 @@ The game supports real-world surface detection, interactive card placement, a ve
 Successful testing on a physical iPhone demonstrated the card placement, interaction and matching functionality in a real environment.
 
 This development represents another step towards completing HeartQuest AR as an integrated educational application combining anatomical exploration, quizzes and augmented reality minigames.
+
+---
+
+## 📅 Week 11 - HoloLens Development and Deployment Preparation
+
+During Week 11, development focused on preparing HeartQuest AR for testing on Microsoft HoloLens devices and configuring the Universal Windows Platform (UWP) build pipeline.
+
+The goal was to extend the application's augmented reality experience beyond smartphones and prepare it for mixed reality headsets.
+
+### 🥽 HoloLens - UWP Build Preparation
+
+**Work completed:**
+
+- Configured Universal Windows Platform (UWP) as the target platform in Unity.
+- Selected ARM64 as the target architecture.
+- Reviewed XR Plug-in Management and OpenXR configuration.
+- Enabled the relevant Windows XR settings and reviewed project validation warnings.
+- Configured Visual Studio 2022 Community for the generated UWP solution.
+- Selected the HoloLens device as the deployment target in Visual Studio.
+- Reviewed the required Windows SDK and Visual Studio build components.
+- Implemented BloodFlow videogame to try to test in HoloLens.
+
+🎥 **[Watch BloodFlow Development - Week 11 Demo](videos/BloodFlow_Week11.mp4)**
+
+### Week 11 Summary
+
+Week 11 established the initial UWP and OpenXR configuration needed to prepare HeartQuest AR for HoloLens.
+
+The project has progressed from smartphone-based AR experiences towards mixed reality deployment. The next step is to validate its interaction on the physical headset.
+
+---
